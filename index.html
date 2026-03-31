@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sunrise</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f59e0b'><circle cx='12' cy='12' r='5'/><path d='M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12' stroke='%23f59e0b' stroke-width='2'/></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="overlay"></div>
+
+    <div class="app">
+        <header>
+            <div class="logo">
+                <span class="logo-icon">🌅</span>
+                <span class="logo-text">Sunrise</span>
+            </div>
+        </header>
+
+        <!-- Mode Toggle -->
+        <div class="mode-toggle">
+            <button class="mode-btn active" data-mode="wake">☀️ Wake</button>
+            <button class="mode-btn" data-mode="sleep">🌙 Sleep</button>
+        </div>
+
+        <!-- WAKE MODE -->
+        <section id="wakeMode" class="mode-panel">
+            <div class="time-display" id="currentTime">--:--</div>
+            <div class="alarm-section">
+                <label>Alarm time</label>
+                <div class="time-setter">
+                    <input type="time" id="alarmTime" value="06:30">
+                </div>
+            </div>
+            <div class="option-row">
+                <label>Screen ramp up</label>
+                <div class="range-group">
+                    <input type="range" id="rampMinutes" min="5" max="60" value="20" step="5">
+                    <span id="rampVal">20 min</span>
+                </div>
+            </div>
+            <div class="option-row">
+                <label>Alarm sound</label>
+                <div class="sound-chips">
+                    <button class="sound-chip selected" data-sound="chirp">🐦 Chirps</button>
+                    <button class="sound-chip" data-sound="chime">🔔 Chime</button>
+                    <button class="sound-chip" data-sound="birds">🎵 Nature</button>
+                    <button class="sound-chip" data-sound="none">🔇 Silent</button>
+                </div>
+            </div>
+            <button class="cta-btn" id="wakeSetBtn">Set Sunrise Alarm</button>
+            <div class="status-text hidden" id="wakeStatus">Alarm set for <span id="wakeAlarmTime">06:30</span> · screen will fade in <span id="wakeRampTime">20 min</span> before</div>
+        </section>
+
+        <!-- SLEEP MODE -->
+        <section id="sleepMode" class="mode-panel hidden">
+            <div class="option-row">
+                <label>Sleep in</label>
+                <div class="range-group">
+                    <input type="range" id="sleepMinutes" min="10" max="120" value="30" step="5">
+                    <span id="sleepVal">30 min</span>
+                </div>
+            </div>
+            <div class="option-row">
+                <label>Sound</label>
+                <div class="sound-chips">
+                    <button class="sound-chip selected" data-sleep="brown">🌊 Brown Noise</button>
+                    <button class="sound-chip" data-sleep="pink">🍃 Pink Noise</button>
+                    <button class="sound-chip" data-sleep="white">📻 White Noise</button>
+                    <button class="sound-chip" data-sleep="ocean">🌊 Ocean</button>
+                    <button class="sound-chip" data-sleep="rain">🌧️ Rain</button>
+                </div>
+            </div>
+            <div class="option-row">
+                <label>Volume</label>
+                <div class="range-group">
+                    <input type="range" id="sleepVolume" min="0" max="100" value="40">
+                    <span id="volVal">40%</span>
+                </div>
+            </div>
+            <button class="cta-btn" id="sleepStartBtn">Start Sleep Timer</button>
+            <div class="status-text hidden" id="sleepStatus">Fading out… <span id="sleepRemaining">30:00</span> remaining</div>
+        </section>
+
+        <!-- Active session overlay -->
+        <div class="active-session hidden" id="activeSession">
+            <div class="session-info">
+                <div class="session-emoji" id="sessionEmoji">☀️</div>
+                <div class="session-timer" id="sessionTimer">--:--</div>
+                <p class="session-label" id="sessionLabel">Sunrise in progress</p>
+                <button class="stop-btn" id="sessionStopBtn">Stop</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Built by <a href="https://michaelelim.github.io/" target="_blank">Michael Lim</a> · All audio generated in-browser</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
