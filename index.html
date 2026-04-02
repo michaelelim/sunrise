@@ -46,10 +46,22 @@
             <div class="option-row">
                 <label>Alarm sound</label>
                 <div class="sound-chips">
-                    <button class="sound-chip selected" data-sound="chirp">🐦 Chirps</button>
-                    <button class="sound-chip" data-sound="chime">🔔 Chime</button>
-                    <button class="sound-chip" data-sound="birds">🎵 Nature</button>
-                    <button class="sound-chip" data-sound="none">🔇 Silent</button>
+                    <div class="chip-item">
+                        <button class="sound-chip selected" data-sound="chirp">🐦 Chirps</button>
+                        <button class="preview-btn" data-sound="chirp">▶️</button>
+                    </div>
+                    <div class="chip-item">
+                        <button class="sound-chip" data-sound="chime">🔔 Chime</button>
+                        <button class="preview-btn" data-sound="chime">▶️</button>
+                    </div>
+                    <div class="chip-item">
+                        <button class="sound-chip" data-sound="birds">🎵 Nature</button>
+                        <button class="preview-btn" data-sound="birds">▶️</button>
+                    </div>
+                    <div class="chip-item">
+                        <button class="sound-chip" data-sound="none">🔇 Silent</button>
+                        <button class="preview-btn" data-sound="none" style="visibility:hidden">▶️</button>
+                    </div>
                 </div>
             </div>
             <button class="cta-btn" id="wakeSetBtn">Set Sunrise Alarm</button>
@@ -68,11 +80,26 @@
             <div class="option-row">
                 <label>Sound</label>
                 <div class="sound-chips">
-                    <button class="sound-chip selected" data-sleep="brown">🌊 Brown Noise</button>
-                    <button class="sound-chip" data-sleep="pink">🍃 Pink Noise</button>
-                    <button class="sound-chip" data-sleep="white">📻 White Noise</button>
-                    <button class="sound-chip" data-sleep="ocean">🌊 Ocean</button>
-                    <button class="sound-chip" data-sleep="rain">🌧️ Rain</button>
+                    <div class="chip-item">
+                        <button class="sound-chip selected" data-sleep="brown">🌊 Brown Noise</button>
+                        <button class="preview-btn" data-sleep="brown">▶️</button>
+                    </div>
+                    <div class="chip-item">
+                        <button class="sound-chip" data-sleep="pink">🍃 Pink Noise</button>
+                        <button class="preview-btn" data-sleep="pink">▶️</button>
+                    </div>
+                    <div class="chip-item">
+                        <button class="sound-chip" data-sleep="white">📻 White Noise</button>
+                        <button class="preview-btn" data-sleep="white">▶️</button>
+                    </div>
+                    <div class="chip-item">
+                        <button class="sound-chip" data-sleep="ocean">🌊 Ocean</button>
+                        <button class="preview-btn" data-sleep="ocean">▶️</button>
+                    </div>
+                    <div class="chip-item">
+                        <button class="sound-chip" data-sleep="rain">🌧️ Rain</button>
+                        <button class="preview-btn" data-sleep="rain">▶️</button>
+                    </div>
                 </div>
             </div>
             <div class="option-row">

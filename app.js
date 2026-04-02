@@ -186,6 +186,101 @@ function playAlarm(type) {
     }
 }
 
+// ── Sound Preview (independent of main audio) ────────────
+const WAKE_MAP = { chirp: ()=>playAlarmPreview('chirp'), chime: ()=>playAlarmPreview('chime'), birds: ()=>playAlarmPreview('birds') };
+const SLEEP_MAP = { brown: brownNoise, pink: pinkNoise, white: whiteNoise, ocean: oceanNoise, rain: rainNoise };
+
+let previewCtx = null;
+let previewGain = null;
+
+function playSoundPreview(type, mapFn) {
+    // If already playing, stop it
+    if (previewCtx) {
+        previewCtx.close();
+        previewCtx = null;
+        document.querySelectorAll('.preview-btn').forEach(b => b.textContent = '▶️');
+        return;
+    }
+    previewCtx = new (window.AudioContext || window.webkitAudioContext)();
+    previewGain = previewCtx.createGain();
+    previewGain.gain.value = 0.4;
+    previewGain.connect(previewCtx.destination);
+
+    // Save and replace gainNode temporarily
+    const savedCtx = audioCtx;
+    const savedGain = gainNode;
+    audioCtx = previewCtx;
+    gainNode = previewGain;
+
+    mapFn();
+
+    audioCtx = savedCtx;
+    gainNode = savedGain;
+
+    // Auto-stop after 4 seconds
+    setTimeout(() => {
+        if (previewCtx) {
+            previewCtx.close();
+            previewCtx = null;
+        }
+        document.querySelectorAll('.preview-btn').forEach(b => b.textContent = '▶️');
+    }, 4000);
+}
+
+function playAlarmPreview(type) {
+    if (type === 'none') return;
+    const ctx = previewCtx;
+
+    if (type === 'chime') {
+        const freqs = [523, 659, 784, 659, 523];
+        const dur = 0.5;
+        let t = ctx.currentTime;
+        freqs.forEach(f => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = f;
+            g.gain.setValueAtTime(0.3, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.9);
+            osc.connect(g); g.connect(previewGain);
+            osc.start(t);
+            osc.stop(t + dur);
+            t += dur + 0.1;
+        });
+    }
+    else if (type === 'chirp') {
+        const freqs = [800, 1000, 800, 1100, 900, 1000];
+        const dur = 0.15;
+        let t = ctx.currentTime;
+        freqs.forEach(f => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = f;
+            g.gain.setValueAtTime(0.3, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.9);
+            osc.connect(g); g.connect(previewGain);
+            osc.start(t);
+            osc.stop(t + dur);
+            t += dur + 0.08;
+        });
+    }
+    else if (type === 'birds') {
+        for (let i = 0; i < 5; i++) {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            const t = ctx.currentTime + i * 0.5;
+            osc.type = 'sine';
+            osc.frequency.value = 1200 + Math.random() * 800;
+            g.gain.setValueAtTime(0.2, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+            osc.connect(g); g.connect(previewGain);
+            osc.start(t);
+            osc.stop(t + 0.3);
+        }
+    }
+}
+
 // ── App ─────────────────────────────────────────────────────
 (() => {
     const $ = id => document.getElementById(id);
@@ -226,7 +321,38 @@ function playAlarm(type) {
     }));
     $('sleepMode').querySelectorAll('.sound-chip').forEach(ch => ch.addEventListener('click', () => {
         $('sleepMode').querySelectorAll('.sound-chip').forEach(x=>x.classList.remove('selected'));
-        ch.classList.add('selected'); sleepSound = ch.dataset.sound;
+        ch.classList.add('selected'); sleepSound = ch.dataset.sleep;
+    }));
+
+    // Preview buttons
+    $('wakeMode').querySelectorAll('.preview-btn').forEach(btn => btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sound = btn.dataset.sound;
+        // Toggle off if already playing
+        if (previewCtx && btn.textContent === '⏸️') {
+            previewCtx.close(); previewCtx = null;
+            document.querySelectorAll('.preview-btn').forEach(b => b.textContent = '▶️');
+            return;
+        }
+        // Stop other previews
+        document.querySelectorAll('.preview-btn').forEach(b => b.textContent = '▶️');
+        btn.textContent = '⏸️';
+        playSoundPreview(sound, WAKE_MAP[sound]);
+        setTimeout(() => { btn.textContent = '▶️'; }, 4000);
+    }));
+
+    $('sleepMode').querySelectorAll('.preview-btn').forEach(btn => btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sound = btn.dataset.sleep;
+        if (previewCtx && btn.textContent === '⏸️') {
+            previewCtx.close(); previewCtx = null;
+            document.querySelectorAll('.preview-btn').forEach(b => b.textContent = '▶️');
+            return;
+        }
+        document.querySelectorAll('.preview-btn').forEach(b => b.textContent = '▶️');
+        btn.textContent = '⏸️';
+        playSoundPreview(sound, SLEEP_MAP[sound]);
+        setTimeout(() => { btn.textContent = '▶️'; }, 4000);
     }));
 
     // ── Wake: Sunrise Alarm ───────────────────────────
@@ -234,7 +360,7 @@ function playAlarm(type) {
     $('wakeSetBtn').addEventListener('click', () => {
         const time = $('alarmTime').value;
         const ramp = parseInt($('rampMinutes').value);
-        $('wakWakeStatus').classList.remove('hidden');
+        $('wakeStatus').classList.remove('hidden');
         $('wakeAlarmTime').textContent = time;
         $('wakeRampTime').textContent = ramp + ' min';
 
